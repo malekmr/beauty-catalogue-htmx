@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Details</title>
+  <style>
+    :root {
+      --bg: #fdf8f6;
+      --surface: #ffffff;
+      --surface-2: #f9ece8;
+      --border: rgba(190, 24, 93, 0.14);
+      --text: #1f1720;
+      --muted: #6b5e68;
+      --accent: #be185d;
+      --accent-hover: #9d174d;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #fde8ef 0%, #fdf8f6 52%, #f7efe9 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 36px 20px 60px;
+    }
+
+    .back-btn {
+      display: inline-block;
+      margin-bottom: 20px;
+      padding: 10px 18px;
+      background: var(--accent);
+      color: #ffffff;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .back-btn:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      gap: 24px;
+      align-items: center;
+      flex-wrap: wrap;
+      box-shadow: 0 10px 26px rgba(31, 23, 32, 0.06);
+    }
+
+    @media (max-width: 640px) {
+      .card {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 18px;
+      }
+    }
+
+    .img-wrap {
+      width: 220px;
+      height: 220px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .info {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .title {
+      margin: 0 0 8px;
+      font-size: 24px;
+      color: var(--text);
+    }
+
+    .price {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .meta {
+      margin: 4px 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .meta strong {
+      color: var(--text);
+    }
+
+    .desc {
+      margin: 14px 0 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+
+    .skeleton {
+      background: linear-gradient(90deg, #f6e7ec 25%, #fff3f7 50%, #f6e7ec 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite;
+      border-radius: 8px;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a href="index.html" class="back-btn">← Back to Products</a>
+
+    <div id="detail-box" class="card">
+      <div class="img-wrap">
+        <div class="skeleton" style="width: 100%; height: 100%; border-radius: 12px;"></div>
+      </div>
+      <div class="info">
+        <div class="skeleton" style="height: 28px; width: 65%; margin-bottom: 12px;"></div>
+        <div class="skeleton" style="height: 22px; width: 90px; margin-bottom: 14px;"></div>
+        <div class="skeleton" style="height: 16px; width: 55%; margin-bottom: 8px;"></div>
+        <div class="skeleton" style="height: 16px; width: 50%; margin-bottom: 14px;"></div>
+        <div class="skeleton" style="height: 64px; width: 100%;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const box = document.getElementById('detail-box');
+    const id = new URLSearchParams(window.location.search).get('id');
+
+    if (!id) {
+      box.innerHTML = `<p style="margin:0;">No product selected. <a href="index.html" style="color:#be185d;">Go back</a></p>`;
+    } else {
+      fetch(`https://dummyjson.com/products/${encodeURIComponent(id)}`)
+        .then(res => res.json())
+        .then(p => {
+          document.title = `${p.title} — Details`;
+          box.innerHTML = `
+            <div class="img-wrap">
+              <img src="${p.thumbnail || ''}" alt="${p.title || ''}">
+            </div>
+            <div class="info">
+              <h1 class="title">${p.title || ''}</h1>
+              <div class="price">$${p.price ?? ''}</div>
+              <p class="meta"><strong>Brand:</strong> ${p.brand || 'N/A'}</p>
+              <p class="meta"><strong>Category:</strong> ${p.category || 'N/A'}</p>
+              <p class="meta"><strong>Rating:</strong> ★ ${p.rating ?? 'N/A'}</p>
+              <p class="desc"><strong>Description:</strong> ${p.description || ''}</p>
+            </div>
+          `;
+        })
+        .catch(() => {
+          box.innerHTML = `<p style="margin:0;">Could not load product details. <a href="index.html" style="color:#be185d;">Go back</a></p>`;
+        });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beauty, Skin Care & Fragrances — HTMX</title>
+  <script src="https://unpkg.com/htmx.org@2.0.2"></script>
+  <style>
+    :root {
+      --bg: #fdf8f6;
+      --surface: #ffffff;
+      --surface-2: #f9ece8;
+      --border: rgba(190, 24, 93, 0.14);
+      --text: #1f1720;
+      --muted: #6b5e68;
+      --accent: #be185d;
+      --accent-hover: #9d174d;
+      --gold: #b45309;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #fde8ef 0%, #fdf8f6 52%, #f7efe9 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 32px 20px 80px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 20px 24px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 26px;
+      box-shadow: 0 8px 24px rgba(157, 23, 77, 0.06);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: 0.3px;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .stats-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 560px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(31, 23, 32, 0.05);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(190, 24, 93, 0.45);
+      box-shadow: 0 14px 28px rgba(190, 24, 93, 0.14);
+    }
+
+    .thumb-wrap {
+      position: relative;
+      background: #f6eff2;
+      height: 205px;
+      overflow: hidden;
+    }
+
+    .card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+
+    .card:hover img {
+      transform: scale(1.05);
+    }
+
+    .rating-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(180, 83, 9, 0.25);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    .card-body {
+      padding: 15px 16px 17px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
+      gap: 10px;
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.35;
+      color: var(--text);
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+    }
+
+    .price {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .view-hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .show-more-area {
+      margin-top: 34px;
+      min-height: 64px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #show-more-btn {
+      opacity: 0;
+      transform: translateY(14px) scale(0.97);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease, background 0.2s ease;
+      background: linear-gradient(135deg, var(--accent), #9d174d);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 28px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(190, 24, 93, 0.25);
+    }
+
+    #show-more-btn.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    #show-more-btn:hover {
+      background: linear-gradient(135deg, #db2777, var(--accent-hover));
+    }
+
+    .status-msg {
+      color: var(--muted);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body hx-boost="true">
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <h1 class="brand-title">Beauty, Skin Care & Fragrances</h1>
+        <p class="brand-sub">Click any item to open its detail page • Scroll down for Show more (Max 12 items)</p>
+      </div>
+      <div id="count-badge" class="stats-pill">Loading...</div>
+    </header>
+
+    <div id="articles" class="grid">
+      <p class="status-msg">Loading items...</p>
+    </div>
+
+    <div id="show-more-sentinel" class="show-more-area">
+      <button id="show-more-btn" type="button">Show more</button>
+    </div>
+  </div>
+
+  <script>
+    const container = document.getElementById('articles');
+    const showMoreBtn = document.getElementById('show-more-btn');
+    const sentinel = document.getElementById('show-more-sentinel');
+    const countBadge = document.getElementById('count-badge');
+
+    const MAX = 12;
+    const STEP = 6;
+    const cats = ['beauty', 'skin-care', 'fragrances'];
+
+    let list = [];
+    let shown = 0;
+
+    function createCard(p) {
+      const card = document.createElement('a');
+      card.className = 'card';
+      card.href = `detail.html?id=${p.id}`;
+      card.setAttribute('hx-boost', 'true');
+
+      card.innerHTML = `
+        <div class="thumb-wrap">
+          <img src="${p.thumbnail}" alt="${p.title}" loading="lazy">
+          <span class="rating-badge">★ ${p.rating}</span>
+        </div>
+        <div class="card-body">
+          <h3>${p.title}</h3>
+          <div class="card-footer">
+            <span class="price">$${p.price}</span>
+            <span class="view-hint">Details →</span>
+          </div>
+        </div>
+      `;
+
+      htmx.process(card);
+      return card;
+    }
+
+    function updateBadge() {
+      countBadge.textContent = `Showing ${shown} / ${list.length} items`;
+    }
+
+    function checkScrollReveal() {
+      if (shown >= list.length) {
+        showMoreBtn.classList.remove('visible');
+        return;
+      }
+
+      const rect = sentinel.getBoundingClientRect();
+      const nearBottom =
+        rect.top <= window.innerHeight + 120 ||
+        window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 220;
+
+      showMoreBtn.classList.toggle('visible', nearBottom);
+    }
+
+    function renderBatch() {
+      const batch = list.slice(shown, shown + STEP);
+      batch.forEach(p => container.appendChild(createCard(p)));
+      shown += batch.length;
+      updateBadge();
+      checkScrollReveal();
+    }
+
+    showMoreBtn.addEventListener('click', renderBatch);
+    window.addEventListener('scroll', checkScrollReveal, { passive: true });
+    window.addEventListener('resize', checkScrollReveal, { passive: true });
+
+    Promise.all(
+      cats.map(c => fetch(`https://dummyjson.com/products/category/${c}?limit=0`).then(r => r.json()))
+    ).then(res => {
+      const ids = new Set();
+      list = res
+        .flatMap(d => d.products || [])
+        .filter(p => !ids.has(p.id) && ids.add(p.id))
+        .slice(0, MAX);
+
+      container.innerHTML = '';
+      renderBatch();
+    });
+  </script>
+</body>
+</html>
